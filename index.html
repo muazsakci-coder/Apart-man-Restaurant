@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Apartıman Yeniköy — Endüstriyel Şıklık</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&display=swap" rel="stylesheet" />
+  <style>
+    /* ══════════════════════════════════════════
+       DESIGN TOKENS
+    ══════════════════════════════════════════ */
+    :root {
+      --anthracite:       #1c1c1e;
+      --anthracite-mid:   #242426;
+      --anthracite-light: #353537;
+      --anthracite-glass: rgba(22, 22, 24, 0.88);
+      --concrete:         #b2aa9c;
+      --metal:            #787068;
+      --rustic:           #c4a882;
+      --rustic-warm:      #d4b896;
+      --offwhite:         #f0ece5;
+      --cream:            #faf7f2;
+      --text-muted:       #898178;
+      /* Brand colours */
+      --wa:               #25d366;
+      --wa-glow:          rgba(37,211,102,0.35);
+      --ig-a:             #833ab4;
+      --ig-b:             #e1306c;
+      --ig-c:             #f77737;
+      --ig-glow:          rgba(225,48,108,0.30);
+      --maps:             #4285f4;
+      --maps-glow:        rgba(66,133,244,0.30);
+      /* Shared */
+      --radius-pill: 9999px;
+      --btn-transition: transform 0.28s cubic-bezier(.34,1.56,.64,1),
+                        box-shadow 0.28s ease,
+                        border-color 0.28s ease,
+                        background 0.22s ease;
+    }
+
+    /* ══════════════════════════════════════════
+       RESET & BASE
+    ══════════════════════════════════════════ */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; -webkit-tap-highlight-color: transparent; }
+    img  { display: block; max-width: 100%; height: auto; }
+
+    body {
+      background: var(--anthracite);
+      color: var(--offwhite);
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 300;
+      overflow-x: hidden;
+      line-height: 1.6;
+    }
+
+    /* Film-grain texture */
+    body::after {
+      content: '';
+      position: fixed; inset: 0;
+      pointer-events: none;
+      z-index: 9000;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+      opacity: 0.026;
+    }
+
+    body.nav-open { overflow: hidden; }
+
+    /* ══════════════════════════════════════════
+       HEADER  — sticky + glass on scroll
+    ══════════════════════════════════════════ */
+    #header {
+      position: fixed; top: 0; left: 0; right: 0;
+      z-index: 8000;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 48px;
+      border-bottom: 1px solid transparent;
+      transition:
+        background   0.45s ease,
+        backdrop-filter 0.45s ease,
+        -webkit-backdrop-filter 0.45s ease,
+        border-bottom-color 0.45s ease,
+        padding      0.35s ease;
+    }
+    #header.scrolled {
+      background: var(--anthracite-glass);
+      backdrop-filter: blur(20px) saturate(1.6);
+      -webkit-backdrop-filter: blur(20px) saturate(1.6);
+      border-bottom-color: rgba(196,168,130,0.14);
+      padding: 12px 48px;
+    }
+
+    /* Logo */
+    .logo {
+      display: flex; align-items: center; gap: 14px;
+      text-decoration: none; flex-shrink: 0;
+    }
+    .logo-icon {
+      width: 42px; height: 42px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(196,168,130,0.40);
+      background: var(--anthracite-light);
+      display: flex; align-items: center; justify-content: center;
+      overflow: hidden; flex-shrink: 0;
+    }
+    /* Replace the SVG with <img src="logo.png" alt="Logo"> when ready */
+    .logo-icon svg { width: 24px; height: 24px; }
+    .logo-text { display: flex; flex-direction: column; gap: 1px; }
+    .logo-main {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.22rem; font-weight: 700;
+      letter-spacing: 0.06em; color: var(--rustic-warm); line-height: 1;
+    }
+    .logo-sub {
+      font-size: 0.57rem; font-weight: 400;
+      letter-spacing: 0.34em; text-transform: uppercase; color: var(--concrete);
+    }
+
+    /* Desktop nav */
+    nav { display: flex; align-items: center; gap: 34px; }
+    nav a {
+      font-size: 0.72rem; font-weight: 400;
+      letter-spacing: 0.22em; text-transform: uppercase;
+      color: var(--concrete); text-decoration: none;
+      transition: color 0.25s;
+    }
+    nav a:hover { color: var(--rustic-warm); }
+
+    /* Nav CTA pill (uses .btn system) */
+    .nav-pill {
+      padding: 9px 20px;
+      border-radius: var(--radius-pill);
+      border: 1.5px solid rgba(196,168,130,0.35);
+      font-size: 0.70rem; font-weight: 500;
+      letter-spacing: 0.18em; text-transform: uppercase;
+      color: var(--rustic-warm); text-decoration: none;
+      transition: var(--btn-transition);
+    }
+    .nav-pill:hover {
+      background: rgba(196,168,130,0.10);
+      box-shadow: 0 0 22px rgba(196,168,130,0.22);
+      transform: scale(1.05);
+      color: var(--rustic-warm);
+    }
+
+    /* Burger */
+    .burger {
+      display: none; flex-direction: column; gap: 5px;
+      cursor: pointer; padding: 6px; z-index: 8100;
+      background: none; border: none;
+    }
+    .burger span {
+      display: block; width: 22px; height: 1.5px;
+      background: var(--concrete); border-radius: 2px;
+      transition: transform 0.32s ease, opacity 0.25s ease;
+    }
+    .burger.open span:nth-child(1) { transform: translateY(6.5px) rotate(45deg); }
+    .burger.open span:nth-child(2) { opacity: 0; }
+    .burger.open span:nth-child(3) { transform: translateY(-6.5px) rotate(-45deg); }
+
+    /* Mobile overlay */
+    #mobileNav {
+      position: fixed; inset: 0; z-index: 7900;
+      background: rgba(14,14,16,0.97);
+      backdrop-filter: blur(26px); -webkit-backdrop-filter: blur(26px);
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 44px;
+      transform: translateX(100%);
+      transition: transform 0.42s cubic-bezier(0.77,0,0.175,1);
+    }
+    #mobileNav.open { transform: translateX(0); }
+    #mobileNav a {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.8rem,6vw,2.6rem);
+      font-style: italic; color: var(--offwhite);
+      text-decoration: none; transition: color 0.25s;
+    }
+    #mobileNav a:hover { color: var(--rustic-warm); }
+
+    /* ══════════════════════════════════════════
+       HERO
+    ══════════════════════════════════════════ */
+    .hero {
+      position: relative; min-height: 100svh;
+      display: flex; align-items: flex-end; overflow: hidden;
+    }
+    .hero-bg {
+      position: absolute; inset: 0;
+      background:
+        linear-gradient(175deg, rgba(28,28,30,0.15) 0%, rgba(28,28,30,0.92) 100%),
+        url('https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=1800&q=85')
+        center/cover no-repeat;
+      will-change: transform;
+    }
+    .hero-content {
+      position: relative; z-index: 2;
+      padding: 0 clamp(24px,6vw,80px) clamp(64px,10vh,100px);
+      max-width: 900px;
+    }
+    .hero-tag {
+      font-size: 0.64rem; letter-spacing: 0.44em;
+      text-transform: uppercase; color: var(--rustic);
+      margin-bottom: 18px;
+      opacity: 0; animation: fadeUp 0.9s 0.30s forwards;
+    }
+    .hero-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2.8rem,7.5vw,7rem);
+      font-weight: 700; line-height: 0.92; color: var(--cream);
+      margin-bottom: 28px;
+      opacity: 0; animation: fadeUp 0.9s 0.55s forwards;
+    }
+    .hero-title em { font-style: italic; color: var(--rustic-warm); }
+    .hero-desc {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(1rem,2.4vw,1.3rem); font-style: italic;
+      color: var(--concrete); max-width: 500px; line-height: 1.75;
+      opacity: 0; animation: fadeUp 0.9s 0.80s forwards;
+    }
+    .hero-scroll {
+      position: absolute; bottom: 32px;
+      right: clamp(24px,5vw,60px);
+      display: flex; flex-direction: column; align-items: center; gap: 8px;
+      opacity: 0; animation: fadeIn 1s 1.5s forwards;
+    }
+    .hero-scroll span {
+      font-size: 0.54rem; letter-spacing: 0.34em;
+      text-transform: uppercase; color: var(--metal); writing-mode: vertical-rl;
+    }
+    .scroll-line {
+      width: 1px; height: 52px;
+      background: linear-gradient(to bottom, var(--rustic), transparent);
+      animation: spulse 2.2s ease-in-out infinite;
+    }
+    @keyframes spulse { 0%,100%{opacity:.35;transform:scaleY(1)} 50%{opacity:1;transform:scaleY(1.14)} }
+
+    /* ══════════════════════════════════════════
+       LAYOUT UTILITIES
+    ══════════════════════════════════════════ */
+    .section { padding: clamp(64px,10vw,110px) clamp(24px,6vw,80px); }
+    .inner   { max-width: 1200px; margin: 0 auto; }
+
+    .tag {
+      font-size: 0.62rem; letter-spacing: 0.44em;
+      text-transform: uppercase; color: var(--rustic); margin-bottom: 16px;
+    }
+    .heading {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2rem,4.5vw,3.8rem);
+      font-weight: 600; line-height: 1.06; color: var(--offwhite); margin-bottom: 32px;
+    }
+    .heading em { font-style: italic; color: var(--rustic-warm); }
+
+    .thin-rule {
+      width: 48px; height: 1px;
+      background: linear-gradient(to right, var(--rustic), transparent);
+      margin: 0 clamp(24px,6vw,80px);
+    }
+
+    /* Scroll-reveal */
+    .anim { opacity: 0; transform: translateY(30px); transition: opacity 0.85s ease, transform 0.85s ease; }
+    .anim.visible { opacity: 1; transform: none; }
+    .d1{transition-delay:.12s} .d2{transition-delay:.24s} .d3{transition-delay:.36s} .d4{transition-delay:.50s}
+
+    /* ══════════════════════════════════════════
+       STORY
+    ══════════════════════════════════════════ */
+    .story { background: var(--anthracite-mid); position: relative; overflow: hidden; }
+    .story::before {
+      content: ''; position: absolute;
+      top: -160px; right: -160px; width: 520px; height: 520px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(196,168,130,0.055) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .story-grid {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: clamp(36px,6vw,90px); align-items: center;
+    }
+    .story-img-wrap { position: relative; }
+    .story-img-wrap::before {
+      content: ''; position: absolute;
+      top: -18px; left: -18px; right: 18px; bottom: 18px;
+      border: 1px solid rgba(196,168,130,0.22); pointer-events: none;
+    }
+    .story-img {
+      width: 100%; aspect-ratio: 4/5; object-fit: cover;
+      filter: saturate(0.82) contrast(1.06); position: relative; z-index: 1;
+    }
+    .story-badge {
+      position: absolute; bottom: -20px; right: -20px; z-index: 2;
+      width: 108px; height: 108px; border-radius: 50%;
+      background: var(--rustic);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+    }
+    .badge-n { font-family:'Playfair Display',serif; font-size:2rem; font-weight:700; color:var(--anthracite); line-height:1; }
+    .badge-t { font-size:.57rem; letter-spacing:.2em; text-transform:uppercase; color:var(--anthracite); font-weight:500; }
+    .story-body p {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(1rem,1.8vw,1.22rem); line-height: 1.88;
+      color: var(--concrete); margin-bottom: 22px;
+    }
+    .story-body p strong { font-weight:400; color:var(--rustic-warm); }
+    .story-body blockquote {
+      border-left: 2px solid var(--rustic); padding-left: 22px; margin: 28px 0;
+      font-family: 'Playfair Display', serif; font-style: italic;
+      font-size: clamp(1.05rem,1.9vw,1.32rem); color: var(--offwhite); line-height: 1.62;
+    }
+
+    /* ══════════════════════════════════════════
+       GALLERY — Masonry
+    ══════════════════════════════════════════ */
+    .gallery { background: var(--anthracite); }
+    .masonry { columns: 3; column-gap: 14px; margin-top: 48px; }
+    .masonry-item {
+      break-inside: avoid; margin-bottom: 14px;
+      overflow: hidden; position: relative; cursor: pointer;
+    }
+    .masonry-item img {
+      width: 100%; display: block;
+      filter: saturate(0.78) contrast(1.06);
+      transition: transform 0.65s cubic-bezier(.25,.46,.45,.94), filter 0.45s;
+    }
+    .masonry-item::after {
+      content: ''; position: absolute; inset: 0;
+      background: linear-gradient(135deg, transparent 55%, rgba(196,168,130,0.16) 100%);
+      opacity: 0; transition: opacity 0.38s;
+    }
+    .masonry-item:hover img { transform: scale(1.055); filter: saturate(1.05) contrast(1.08) brightness(1.05); }
+    .masonry-item:hover::after { opacity: 1; }
+
+    /* ══════════════════════════════════════════
+       MENU TEASER
+    ══════════════════════════════════════════ */
+    .menu-teaser { background: var(--anthracite-mid); }
+    .menu-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 2px; margin-top: 48px; }
+    .menu-card {
+      background: var(--anthracite-light);
+      padding: clamp(26px,4vw,44px) clamp(20px,3vw,36px);
+      position: relative; overflow: hidden; transition: background 0.35s;
+    }
+    .menu-card::after {
+      content: ''; position: absolute; bottom: 0; left: 0;
+      width: 100%; height: 2px;
+      background: linear-gradient(to right, var(--rustic), transparent);
+      transform: scaleX(0); transform-origin: left; transition: transform 0.45s ease;
+    }
+    .menu-card:hover { background: rgba(52,52,54,0.9); }
+    .menu-card:hover::after { transform: scaleX(1); }
+    .menu-icon  { font-size: 2rem; margin-bottom: 18px; }
+    .menu-title { font-family:'Playfair Display',serif; font-size:1.28rem; font-weight:600; color:var(--offwhite); margin-bottom:10px; }
+    .menu-desc  { font-size:0.82rem; color:var(--metal); line-height:1.65; }
+    .menu-items { margin-top:18px; display:flex; flex-direction:column; gap:5px; }
+    .menu-item  { font-family:'Cormorant Garamond',serif; font-size:0.95rem; color:var(--concrete); font-style:italic; }
+
+    /* ══════════════════════════════════════════
+       HOURS STRIP
+    ══════════════════════════════════════════ */
+    .hours-strip {
+      background: var(--rustic);
+      padding: 34px clamp(24px,6vw,80px);
+      display: flex; justify-content: center; align-items: center;
+      gap: clamp(18px,5vw,72px); flex-wrap: wrap;
+    }
+    .hour-block { text-align: center; }
+    .hour-label { font-size:.6rem; letter-spacing:.3em; text-transform:uppercase; color:rgba(28,28,30,.62); margin-bottom:5px; }
+    .hour-value { font-family:'Playfair Display',serif; font-size:1.04rem; font-weight:600; color:var(--anthracite); }
+    .hour-sep   { width:1px; height:38px; background:rgba(28,28,30,.2); }
+
+    /* ══════════════════════════════════════════
+       BUTTON SYSTEM — Master Touch
+       ALL buttons: rounded-full + scale+glow on hover
+    ══════════════════════════════════════════ */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 11px;
+      padding: 17px 30px;
+      border-radius: var(--radius-pill);   /* ← rounded-full universally */
+      border: 1.5px solid transparent;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.78rem; font-weight: 500;
+      letter-spacing: 0.18em; text-transform: uppercase;
+      text-decoration: none; cursor: pointer;
+      position: relative; overflow: hidden;
+      transition: var(--btn-transition);
+      white-space: nowrap;
+      -webkit-font-smoothing: antialiased;
+    }
+    .btn svg { width:19px; height:19px; flex-shrink:0; }
+    .btn:hover  { transform: scale(1.055); }
+    .btn:active { transform: scale(0.97); transition-duration: 0.1s; }
+
+    /* WhatsApp */
+    .btn-wa {
+      background: #071409; color: var(--wa); border-color: rgba(37,211,102,.28);
+    }
+    .btn-wa:hover {
+      border-color: rgba(37,211,102,.56);
+      box-shadow: 0 0 0 1px rgba(37,211,102,.42), 0 6px 32px var(--wa-glow);
+    }
+
+    /* Instagram */
+    .btn-ig { background: #0d0812; border-color: rgba(225,48,108,.28); }
+    .btn-ig .ig-label {
+      background: linear-gradient(90deg,var(--ig-a),var(--ig-b),var(--ig-c));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    }
+    .btn-ig:hover {
+      border-color: rgba(225,48,108,.48);
+      box-shadow: 0 0 0 1px rgba(225,48,108,.36), 0 6px 32px var(--ig-glow);
+    }
+
+    /* Maps */
+    .btn-maps { background: #060c1c; color: var(--maps); border-color: rgba(66,133,244,.28); }
+    .btn-maps:hover {
+      border-color: rgba(66,133,244,.54);
+      box-shadow: 0 0 0 1px rgba(66,133,244,.40), 0 6px 32px var(--maps-glow);
+    }
+
+    /* Phone */
+    .btn-phone { background: var(--anthracite-light); color: var(--offwhite); border-color: rgba(196,168,130,.22); }
+    .btn-phone:hover {
+      border-color: rgba(196,168,130,.46);
+      box-shadow: 0 0 0 1px rgba(196,168,130,.32), 0 6px 28px rgba(196,168,130,.18);
+    }
+
+    /* ══════════════════════════════════════════
+       ACTIONS SECTION
+    ══════════════════════════════════════════ */
+    .actions { background: var(--anthracite); text-align: center; }
+    .actions-sub {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(.95rem,2vw,1.18rem); font-style: italic;
+      color: var(--metal); margin-bottom: 52px; line-height: 1.75;
+    }
+    .btn-grid {
+      display: grid; grid-template-columns: repeat(2,1fr);
+      gap: 14px; max-width: 580px; margin: 0 auto;
+    }
+
+    /* ══════════════════════════════════════════
+       FOOTER
+    ══════════════════════════════════════════ */
+    footer { background: #0e0e10; }
+    .map-wrap { width:100%; height:320px; overflow:hidden; filter: grayscale(1) contrast(1.08) brightness(0.70); }
+    .map-wrap iframe { width:100%; height:100%; border:0; }
+    .footer-grid {
+      display: grid; grid-template-columns: 1.2fr 1fr 1fr;
+      gap: clamp(24px,4vw,56px);
+      padding: clamp(40px,6vw,70px) clamp(24px,6vw,80px);
+      max-width: 1200px; margin: 0 auto;
+      border-top: 1px solid rgba(196,168,130,0.10);
+    }
+    .footer-col h4 {
+      font-size: 0.57rem; letter-spacing: 0.40em;
+      text-transform: uppercase; color: var(--rustic); margin-bottom: 18px;
+    }
+    .footer-col p, .footer-col a {
+      font-size: 0.85rem; color: var(--metal);
+      line-height: 1.9; text-decoration: none; display: block;
+    }
+    .footer-col a:hover { color: var(--rustic-warm); }
+    .footer-brand { font-family:'Playfair Display',serif; font-size:1.6rem; font-weight:700; color:var(--rustic-warm); }
+    .footer-sub   { font-size:.57rem; letter-spacing:.34em; text-transform:uppercase; color:var(--metal); margin-bottom:14px; }
+    .footer-tag   { font-family:'Cormorant Garamond',serif; font-style:italic; font-size:.92rem; color:var(--metal); line-height:1.65; max-width:230px; }
+    .footer-copy  {
+      padding: 22px clamp(24px,6vw,80px); text-align: center;
+      font-size: 0.67rem; color: rgba(120,112,104,0.42); letter-spacing: 0.14em;
+      border-top: 1px solid rgba(255,255,255,0.04);
+    }
+
+    /* ══════════════════════════════════════════
+       KEYFRAMES
+    ══════════════════════════════════════════ */
+    @keyframes fadeUp { from{opacity:0;transform:translateY(22px)} to{opacity:1;transform:none} }
+    @keyframes fadeIn { from{opacity:0} to{opacity:1} }
+
+    /* ══════════════════════════════════════════
+       RESPONSIVE
+    ══════════════════════════════════════════ */
+    @media(max-width:960px){
+      #header { padding:16px 24px; }
+      #header.scrolled { padding:11px 24px; }
+      nav { display:none; }
+      .burger { display:flex; }
+      .story-grid { grid-template-columns:1fr; }
+      .story-img-wrap { order:-1; max-width:480px; }
+      .masonry { columns:2; }
+      .menu-grid { grid-template-columns:1fr; }
+      .footer-grid { grid-template-columns:1fr 1fr; }
+      .hour-sep { display:none; }
+    }
+    @media(max-width:600px){
+      .masonry { columns:1; }
+      .btn-grid { grid-template-columns:1fr; max-width:340px; }
+      .footer-grid { grid-template-columns:1fr; }
+      .story-badge { width:86px; height:86px; bottom:-12px; right:-10px; }
+      .badge-n { font-size:1.55rem; }
+      .hero-title { line-height:1.02; }
+      .hours-strip { gap:18px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ══ MOBILE NAV ══ -->
+<div id="mobileNav">
+  <a href="#hikaye">Hikayemiz</a>
+  <a href="#mekan">Mekan</a>
+  <a href="#menu">Menü</a>
+  <a href="#iletisim">İletişim</a>
+</div>
+
+<!-- ══ HEADER ══ -->
+<header id="header">
+  <a class="logo" href="#">
+    <!-- Logo icon: replace SVG content with <img src="logo.png" alt="Logo"> when ready -->
+    <div class="logo-icon">
+      <svg viewBox="0 0 36 36" xmlns="http://www.w3.org/2000/svg" fill="none">
+        <text x="50%" y="57%" dominant-baseline="middle" text-anchor="middle"
+              font-family="Playfair Display,serif" font-size="20" font-weight="700"
+              fill="#d4b896">A</text>
+      </svg>
+    </div>
+    <div class="logo-text">
+      <span class="logo-main">Apartıman</span>
+      <span class="logo-sub">Yeniköy · İstanbul</span>
+    </div>
+  </a>
+
+  <nav>
+    <a href="#hikaye">Hikayemiz</a>
+    <a href="#mekan">Mekan</a>
+    <a href="#menu">Menü</a>
+    <a href="#iletisim">İletişim</a>
+    <a class="nav-pill"
+       href="https://wa.me/905XXXXXXXXX?text=Rezervasyon%20yapmak%20istiyorum."
+       target="_blank" rel="noopener">Rezervasyon</a>
+  </nav>
+
+  <button class="burger" id="burger" aria-label="Menüyü aç/kapat">
+    <span></span><span></span><span></span>
+  </button>
+</header>
+
+<!-- ══ HERO ══ -->
+<section class="hero" id="hero">
+  <div class="hero-bg" id="heroBg"></div>
+  <div class="hero-content">
+    <p class="hero-tag">Yeniköy, İstanbul · Est. 2019</p>
+    <h1 class="hero-title">Ham Doku,<br><em>Saf Lezzet.</em></h1>
+    <p class="hero-desc">Endüstriyel bir ruhun içinde, mevsimin en taze yorumları. Şehrin tam ortasında, bir apartmanın dönüşümüyle doğan bu mekan; size sadece yemek değil, bir deneyim sunar.</p>
+  </div>
+  <div class="hero-scroll"><div class="scroll-line"></div><span>Keşfet</span></div>
+</section>
+
+<div class="thin-rule anim"></div>
+
+<!-- ══ STORY ══ -->
+<section class="story section" id="hikaye">
+  <div class="inner">
+    <div class="story-grid">
+      <div class="story-img-wrap anim">
+        <img class="story-img"
+             src="https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=900&q=85"
+             alt="Apartıman Yeniköy iç mekan" loading="lazy"/>
+        <div class="story-badge">
+          <span class="badge-n">5+</span>
+          <span class="badge-t">Yıldır</span>
+        </div>
+      </div>
+      <div>
+        <p class="tag anim">Bizim Hikayemiz</p>
+        <h2 class="heading anim d1">Bir <em>Dönüşümün</em><br>Hikayesi</h2>
+        <div class="story-body anim d2">
+          <p>1960'larda inşa edilmiş bu art deco apartman, uzun yıllar sessiz bir uykuya yatmıştı. Biz onu sadece restore etmedik — ona yeni bir nefes verdik. Ham beton duvarları, endüstriyel metal aksesuarlar ve Boğaz'dan gelen ışık; <strong>mevsimsel mutfağımızın sessiz sahnesini</strong> oluşturdu.</p>
+          <blockquote>"Her tabak, toprağın o haftaki cömertliğini anlatır. Biz menüyü değil, mevsimleri yazarız."</blockquote>
+          <p>Kurucularımız, yıllarca dünya mutfaklarını gezerek edindikleri teknik birikimi; <strong>Anadolu'nun köklü lezzetleriyle</strong> harmanlayan bir vizyon inşa ettiler. Yerel üreticilerle kurduğumuz güven ilişkisi, mutfağımızın temel taşıdır.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="thin-rule anim"></div>
+
+<!-- ══ GALLERY ══ -->
+<section class="gallery section" id="mekan">
+  <div class="inner">
+    <p class="tag anim">Mekanımızdan Anlar</p>
+    <h2 class="heading anim d1">Gözle <em>Hissedin</em></h2>
+    <div class="masonry">
+      <div class="masonry-item anim">    <img src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=700&q=80" alt="İç mekan" loading="lazy"/></div>
+      <div class="masonry-item anim d1"> <img src="https://images.unsplash.com/photo-1559339352-11d035aa65de?w=700&q=80" alt="Tabak" loading="lazy"/></div>
+      <div class="masonry-item anim d2"> <img src="https://images.unsplash.com/photo-1544025162-d76694265947?w=700&q=80" alt="Et yemeği" loading="lazy"/></div>
+      <div class="masonry-item anim d1"> <img src="https://images.unsplash.com/photo-1551218808-94e220e084d2?w=700&q=80" alt="Bar" loading="lazy"/></div>
+      <div class="masonry-item anim d2"> <img src="https://images.unsplash.com/photo-1470337458703-46ad1756a187?w=700&q=80" alt="Kokteyl" loading="lazy"/></div>
+      <div class="masonry-item anim d3"> <img src="https://images.unsplash.com/photo-1424847651672-bf20a4b0982b?w=700&q=80" alt="Şef" loading="lazy"/></div>
+      <div class="masonry-item anim">    <img src="https://images.unsplash.com/photo-1482275548304-a58859dc31b7?w=700&q=80" alt="Atmosfer" loading="lazy"/></div>
+      <div class="masonry-item anim d1"> <img src="https://images.unsplash.com/photo-1543353071-873f17a7a088?w=700&q=80" alt="Tatlı" loading="lazy"/></div>
+      <div class="masonry-item anim d2"> <img src="https://images.unsplash.com/photo-1567521464027-f127ff144326?w=700&q=80" alt="Izgara" loading="lazy"/></div>
+    </div>
+  </div>
+</section>
+
+<div class="thin-rule anim"></div>
+
+<!-- ══ MENU TEASER ══ -->
+<section class="menu-teaser section" id="menu">
+  <div class="inner">
+    <p class="tag anim">Mutfağımızdan</p>
+    <h2 class="heading anim d1">Mevsimin <em>Sesi</em></h2>
+    <div class="menu-grid">
+      <div class="menu-card anim">
+        <div class="menu-icon">🌿</div>
+        <h3 class="menu-title">Mevsim Başlangıçları</h3>
+        <p class="menu-desc">Günlük pazardan gelen taze ürünlerle hazırlanan, hafif ve etkileyici başlangıçlar.</p>
+        <div class="menu-items">
+          <span class="menu-item">Közlenmiş biber carpaccio</span>
+          <span class="menu-item">Fermente lahana, trüf yağı</span>
+          <span class="menu-item">Taze otlar, yoğurt emülsiyonu</span>
+        </div>
+      </div>
+      <div class="menu-card anim d1">
+        <div class="menu-icon">🔥</div>
+        <h3 class="menu-title">Izgaradan</h3>
+        <p class="menu-desc">Endüstriyel ızgaramızda, Anadolu'nun en seçkin etleriyle hazırlanan ana yemekler.</p>
+        <div class="menu-items">
+          <span class="menu-item">Dry-aged dana antrikot</span>
+          <span class="menu-item">Kuzu pirzola, sumak jeli</span>
+          <span class="menu-item">Közde tavuk, kişniş</span>
+        </div>
+      </div>
+      <div class="menu-card anim d2">
+        <div class="menu-icon">🍷</div>
+        <h3 class="menu-title">Kadeh &amp; Fincan</h3>
+        <p class="menu-desc">Yerli şaraplar, el yapımı kokteyller ve gün batımıyla buluşan seçkin içecekler.</p>
+        <div class="menu-items">
+          <span class="menu-item">Kapadokya kırmızı, 2021</span>
+          <span class="menu-item">Mastic negroni</span>
+          <span class="menu-item">Taze sıkma nar suyu</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ HOURS STRIP ══ -->
+<div class="hours-strip anim" id="iletisim">
+  <div class="hour-block"><div class="hour-label">Hafta İçi</div>  <div class="hour-value">12:00 — 23:00</div></div>
+  <div class="hour-sep"></div>
+  <div class="hour-block"><div class="hour-label">Cumartesi</div>  <div class="hour-value">12:00 — 00:00</div></div>
+  <div class="hour-sep"></div>
+  <div class="hour-block"><div class="hour-label">Pazar</div>      <div class="hour-value">11:00 — 22:00</div></div>
+  <div class="hour-sep"></div>
+  <div class="hour-block"><div class="hour-label">Rezervasyon</div><div class="hour-value">Önerilir</div></div>
+</div>
+
+<!-- ══ ACTION BUTTONS ══ -->
+<section class="actions section">
+  <div class="inner">
+    <p class="tag anim" style="display:flex;justify-content:center;">Bize Ulaşın</p>
+    <h2 class="heading anim d1" style="text-align:center;">Masanızı <em>Ayırtın</em></h2>
+    <p class="actions-sub anim d2">
+      Özel anlarınız için masanızı önceden ayırmanızı tavsiye ederiz.<br>
+      Birden fazla kanaldan kolayca bize ulaşabilirsiniz.
+    </p>
+    <div class="btn-grid anim d3">
+
+      <!-- WhatsApp — parlayan yeşil -->
+      <a class="btn btn-wa"
+         href="https://wa.me/905XXXXXXXXX?text=Merhaba%2C%20rezervasyon%20yapmak%20istiyorum."
+         target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="currentColor">
+          <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
+        </svg>
+        WhatsApp Yaz
+      </a>
+
+      <!-- Instagram — gradient -->
+      <a class="btn btn-ig"
+         href="https://www.instagram.com/apartimanyenikoy"
+         target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="none">
+          <defs>
+            <linearGradient id="igG" x1="0%" y1="100%" x2="100%" y2="0%">
+              <stop offset="0%"   stop-color="#f09433"/>
+              <stop offset="25%"  stop-color="#e6683c"/>
+              <stop offset="50%"  stop-color="#dc2743"/>
+              <stop offset="75%"  stop-color="#cc2366"/>
+              <stop offset="100%" stop-color="#bc1888"/>
+            </linearGradient>
+          </defs>
+          <rect x="2" y="2" width="20" height="20" rx="5" stroke="url(#igG)" stroke-width="2"/>
+          <circle cx="12" cy="12" r="4" stroke="url(#igG)" stroke-width="2"/>
+          <circle cx="17.5" cy="6.5" r="1.2" fill="url(#igG)"/>
+        </svg>
+        <span class="ig-label">Instagram</span>
+      </a>
+
+      <!-- Google Maps — mavi -->
+      <a class="btn btn-maps"
+         href="https://maps.google.com/?q=Yeniköy+İstanbul"
+         target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24">
+          <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z" fill="#4285F4"/>
+          <path d="M12 2C8.13 2 5 5.13 5 9c0 1.7.47 3.28 1.28 4.62L12 2z" fill="#34A853" opacity=".65"/>
+          <circle cx="12" cy="9" r="2.6" fill="white"/>
+        </svg>
+        Yol Tarifi Al
+      </a>
+
+      <!-- Phone — antrasit/kurumsal -->
+      <a class="btn btn-phone" href="tel:+905XXXXXXXXX">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.81 19.79 19.79 0 01.0 1.18 2 2 0 012 0h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.91 7.91a16 16 0 006.1 6.1l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/>
+        </svg>
+        Hemen Ara
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ══ FOOTER ══ -->
+<footer>
+  <div class="map-wrap">
+    <iframe
+      src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3005.9!2d29.0508!3d41.1028!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x14cab7a28cb8e9bb%3A0xa4b8d5f7e32c1234!2sYenik%C3%B6y%2C+Sar%C4%B1yer%2F%C4%B0stanbul!5e0!3m2!1str!2str!4v1"
+      loading="lazy" allowfullscreen title="Apartıman Yeniköy Harita">
+    </iframe>
+  </div>
+  <div class="footer-grid">
+    <div>
+      <div class="footer-brand">Apartıman</div>
+      <div class="footer-sub">Yeniköy · İstanbul</div>
+      <p class="footer-tag">Ham dokuyla çerçevelenmiş, mevsimin sesi olan bir masa sizi bekliyor.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Adres &amp; Saatler</h4>
+      <p>Yeniköy Cad. No:XX<br>Sarıyer / İstanbul</p><br>
+      <p>Pzt – Cum: 12:00 – 23:00</p>
+      <p>Cumartesi: 12:00 – 00:00</p>
+      <p>Pazar: 11:00 – 22:00</p>
+    </div>
+    <div class="footer-col">
+      <h4>İletişim</h4>
+      <a href="tel:+905XXXXXXXXX">+90 5XX XXX XX XX</a>
+      <a href="mailto:rezervasyon@apartimanyenikoy.com">rezervasyon@apartimanyenikoy.com</a><br>
+      <a href="https://www.instagram.com/apartimanyenikoy" target="_blank" rel="noopener">@apartimanyenikoy</a>
+      <a href="https://wa.me/905XXXXXXXXX" target="_blank" rel="noopener">WhatsApp Rezervasyon</a>
+    </div>
+  </div>
+  <p class="footer-copy">© 2024 Apartıman Yeniköy · Tüm hakları saklıdır.</p>
+</footer>
+
+<!-- ══ SCRIPTS ══ -->
+<script>
+  /* — Sticky header — */
+  const header = document.getElementById('header');
+  let ticking = false;
+  window.addEventListener('scroll', () => {
+    if (!ticking) {
+      requestAnimationFrame(() => {
+        header.classList.toggle('scrolled', window.scrollY > 55);
+        ticking = false;
+      });
+      ticking = true;
+    }
+  }, { passive: true });
+
+  /* — Parallax hero — */
+  const heroBg = document.getElementById('heroBg');
+  window.addEventListener('scroll', () => {
+    const y = window.scrollY;
+    if (y < window.innerHeight * 1.3) {
+      heroBg.style.transform = `translateY(${y * 0.22}px) scale(1.06)`;
+    }
+  }, { passive: true });
+
+  /* — Scroll-reveal — */
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) { e.target.classList.add('visible'); io.unobserve(e.target); }
+    });
+  }, { threshold: 0.10, rootMargin: '0px 0px -36px 0px' });
+  document.querySelectorAll('.anim').forEach(el => io.observe(el));
+
+  /* — Mobile nav — */
+  let navOpen = false;
+  const burger = document.getElementById('burger');
+  const mNav   = document.getElementById('mobileNav');
+  function toggleNav() {
+    navOpen = !navOpen;
+    mNav.classList.toggle('open', navOpen);
+    burger.classList.toggle('open', navOpen);
+    document.body.classList.toggle('nav-open', navOpen);
+  }
+  burger.addEventListener('click', toggleNav);
+  mNav.querySelectorAll('a').forEach(a => a.addEventListener('click', () => { if(navOpen) toggleNav(); }));
+</script>
+</body>
+</html>
